@@ -12,7 +12,11 @@ window.addEventListener('load', () => {
      const q=bank[id];
      check(n('.choices button')===(q.part===2?3:4),'choices '+id);
      check(q.note&&q.options[q.answer]&&new Set(q.options).size===q.options.length,'content '+id);
+     if(q.part<=4) {
+       check(!n('details') && !main.textContent.includes(scriptLines(q)[0]),'hidden transcript '+id);
+     }
      pick(q.answer);
+     if(q.part<=4) check(n('details[open]')===1 && main.textContent.includes(scriptLines(q)[0]),'revealed transcript '+id);
      check(n('.correct')===1 && n('.feedback.yes')===1,'answer '+id);
      check(document.documentElement.scrollWidth<=innerWidth,'overflow '+id);
      nextQuestion();
@@ -21,7 +25,13 @@ window.addEventListener('load', () => {
  };
  try{
    check(n('.card')===8,'cards');
-   check(all.length===104,'question count');
+   check(all.length===1000,'question count');
+   check(new Set(all.map(id=>JSON.stringify([bank[id].body,bank[id].prompt]))).size===1000,'distinct questions');
+   for(const id of all){
+     const q=bank[id];
+     check(!/\[\d\]|~/.test(q.body+q.prompt),'unresolved placeholder '+id);
+     if(q.part===5||q.part===6)check((q.body+q.prompt).split('____').length===2,'one blank '+id);
+   }
    click('[data-filter="1"]');
    check(n('.card')===4,'listening');
    click('[data-filter="2"]');
@@ -42,8 +52,23 @@ window.addEventListener('load', () => {
    start('daily');
    check(n('.feedback')===1 && state.days[today()].total===1,'resume');
    nextQuestion();
+   check(!n('details'),'no script on new question');
+   const utterance=window.SpeechSynthesisUtterance;
+   window.SpeechSynthesisUtterance=undefined;
+   click('#play');
+   check(!document.querySelector('#speech-error').hidden&&!n('details'),'no transcript after audio error');
+   window.SpeechSynthesisUtterance=utterance;
+   click('[data-do="previous"]');
+   check(active.index===0 && n('.incorrect')===1 && n('[data-pick]:disabled')===4,'previous');
+   nextQuestion();
    finish();
    check(state.days[today()].daily&&state.days[today()].correct===9,'daily result');
+   click('[data-jump="1"]');
+   check(active.index===1 && n('details[open]')===1,'review script');
+   click('[data-do="results"]');
+   check(state.days[today()].total===10,'review must not score');
+   page('chart');
+   click('[data-do="recent"]');
    click('[data-do="retry"]');
    finish();
    check(!wrong().length,'retry');
@@ -53,18 +78,39 @@ window.addEventListener('load', () => {
    click('[data-save]');
    check(n('.entry')===0,'remove bookmark');
    page('book');
-   check(n('.entry')===32,'word count');
+   check(n('.entry')===272,'word count');
    const input=document.querySelector('#query');
    input.value='INVOICE';
    input.dispatchEvent(new Event('input',{bubbles:true}));
-   check(n('.entry')===1,'search');
-   for(let p=1;p<=8;p++) {page('home');start(p);finish();}
+   check(n('.entry')>=1 && document.querySelector('#words').textContent.includes('invoice'),'search');
+   page('home');
+   start('challenge');
+   check(active.ids.length===10 && active.ids.every(id=>bank[id].advanced),'advanced');
+   const sample=active.ids.join();
+   page('home');
+   start('challenge');
+   check(active.ids.join()===sample,'same challenge');
+   pick((bank[active.ids[0]].answer+1)%3);
+   nextQuestion();
+   finish();
+   check(n('.breakdown span')===2 && n('.study-tip [data-start="2"]')===1,'challenge advice');
+   check(document.querySelector('.breakdown').textContent.includes('4 / 5'),'listening score');
+   for(let p=1;p<=8;p++) {
+     page('home');
+     start(p);
+     check(active.ids.length===Math.min(10,byPart(p).length),'set size');
+     check(new Set(active.ids.map(id=>bank[id].source||id)).size===active.ids.length,'distinct source');
+     // Exercise every item independently of randomized practice selection.
+     active.ids=byPart(p);
+     question();
+     finish();
+   }
    page('chart');
    check(n('.score')===8,'chart');
    const savedState=JSON.parse(localStorage.getItem(key));
-   check(savedState.days[today()].total===115 && savedState.days[today()].correct===114,'score');
-   check(savedState.goal===20 && Object.keys(savedState.results).length===104,'saved');
-   document.title='PASS 104 questions / 115 attempts';
+   check(savedState.days[today()].total===1021 && savedState.days[today()].correct===1019,'score');
+   check(savedState.goal===20 && Object.keys(savedState.results).length===1000,'saved');
+   document.title='PASS 1000 questions / 1021 attempts';
  } catch(error) {
    document.title='FAIL '+error.stack;
  }

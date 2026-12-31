@@ -9,13 +9,13 @@ function Write-TestPage($name,$html) {
     $source.Replace('</head>', $html + '</head>') | Set-Content -LiteralPath "$folder\$name.html" -Encoding UTF8
 }
 Write-TestPage 'test' '<script src="check.js" defer></script>'
-Write-TestPage 'quiz' '<script>document.addEventListener("DOMContentLoaded",()=>launch("1"))</script>'
-Write-TestPage 'reading' '<script>document.addEventListener("DOMContentLoaded",()=>launch("5"))</script>'
+Write-TestPage 'quiz' '<script>document.addEventListener("DOMContentLoaded",()=>launch("challenge"))</script>'
+Write-TestPage 'feedback' '<script>document.addEventListener("DOMContentLoaded",()=>{launch("daily");answer(0);moveTo(1);answer(2)})</script>'
 @'
 <!DOCTYPE html><style>body{margin:0;display:flex;gap:10px}iframe{border:0;height:950px;flex:none}</style>
 <iframe width="390" src="index.html"></iframe>
 <iframe width="390" src="quiz.html"></iframe>
-<iframe width="320" src="index.html"></iframe>
+<iframe width="320" src="feedback.html"></iframe>
 '@ | Set-Content -LiteralPath "$folder\mobile.html" -Encoding UTF8
 function Invoke-BrowserCheck($page,$width,$height,$capture) {
     $url = ([System.Uri]"$folder\$page.html").AbsoluteUri
