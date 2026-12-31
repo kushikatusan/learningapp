@@ -1,4 +1,9 @@
 // Loaded only by the local test page in a temporary browser profile.
+const sheets=['photos.png','photos-2.png','photos-3.png','photos-4.png','photos-5.png'].map(file=>{
+ const img=new Image();
+ img.src='assets/'+file;
+ return img;
+});
 window.addEventListener('load', () => {
  const check=(ok,label)=>{ if(!ok) throw new Error(label); };
  const click=sel=>document.querySelector(sel).click();
@@ -10,6 +15,12 @@ window.addEventListener('load', () => {
  const finish=()=>{
    for(const id of active.ids.slice(active.index)){
      const q=bank[id];
+     if(q.part===1) {
+       const photo=document.querySelector('.photo');
+       const sheet=sheets[Math.floor(q.prompt/9)];
+       check(photo && photo.style.backgroundImage.includes(sheet.src.split('/').pop()),'photo sheet '+id);
+       check(photo.style.backgroundPosition===`${q.prompt%3*50}% ${Math.floor(q.prompt%9/3)*50}%`,'photo position '+id);
+     }
      check(n('.choices button')===(q.part===2?3:4),'choices '+id);
      check(q.note&&q.options[q.answer]&&new Set(q.options).size===q.options.length,'content '+id);
      if(q.part<=4) {
@@ -25,8 +36,10 @@ window.addEventListener('load', () => {
  };
  try{
    check(n('.card')===8,'cards');
-   check(all.length===1000,'question count');
-   check(new Set(all.map(id=>JSON.stringify([bank[id].body,bank[id].prompt]))).size===1000,'distinct questions');
+   check(all.length===1036,'question count');
+   check(new Set(all.map(id=>JSON.stringify([bank[id].body,bank[id].prompt]))).size===all.length,'distinct questions');
+   check(sheets.every(img=>img.naturalWidth===1536 && img.naturalHeight===1024),'photo files');
+   check(byPart(1).length===45 && byPart(1).every((id,i)=>bank[id].prompt===i && !!bank[id].advanced===(i>=9)),'photo sequence');
    for(const id of all){
      const q=bank[id];
      check(!/\[\d\]|~/.test(q.body+q.prompt),'unresolved placeholder '+id);
@@ -90,10 +103,11 @@ window.addEventListener('load', () => {
    page('home');
    start('challenge');
    check(active.ids.join()===sample,'same challenge');
-   pick((bank[active.ids[0]].answer+1)%3);
+   check(bank[active.ids[0]].part===1 && n('.photo')===1,'challenge photo');
+   pick((bank[active.ids[0]].answer+1)%4);
    nextQuestion();
    finish();
-   check(n('.breakdown span')===2 && n('.study-tip [data-start="2"]')===1,'challenge advice');
+   check(n('.breakdown span')===2 && n('.study-tip [data-start="1"]')===1,'challenge advice');
    check(document.querySelector('.breakdown').textContent.includes('4 / 5'),'listening score');
    for(let p=1;p<=8;p++) {
      page('home');
@@ -108,9 +122,9 @@ window.addEventListener('load', () => {
    page('chart');
    check(n('.score')===8,'chart');
    const savedState=JSON.parse(localStorage.getItem(key));
-   check(savedState.days[today()].total===1021 && savedState.days[today()].correct===1019,'score');
-   check(savedState.goal===20 && Object.keys(savedState.results).length===1000,'saved');
-   document.title='PASS 1000 questions / 1021 attempts';
+   check(savedState.days[today()].total===all.length+21 && savedState.days[today()].correct===all.length+19,'score');
+   check(savedState.goal===20 && Object.keys(savedState.results).length===all.length,'saved');
+   document.title=`PASS ${all.length} questions / ${savedState.days[today()].total} attempts`;
  } catch(error) {
    document.title='FAIL '+error.stack;
  }

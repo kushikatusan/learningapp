@@ -128,7 +128,7 @@ main{padding:36px 0 64px}
 .question{margin-top:22px;padding:25px 36px 36px}
 .instruction{color:var(--muted);font-size:14px;margin:8px 0 20px}
 .question h2[lang=en]{font-size:21px;font-weight:600;line-height:1.6;letter-spacing:0}
-.photo{width:min(100%,400px);aspect-ratio:1.5;border-radius:12px;background-image:url("assets/photos.png");background-size:300% 300%;margin:0 auto;clip-path:inset(2px round 10px)}
+.photo{width:min(100%,504px);aspect-ratio:1.5;border-radius:12px;background-size:300% 300%;margin:0 auto;clip-path:inset(2px round 10px)}
 .audio,.vocab{justify-content:center;gap:15px;margin:20px 0}
 .vocab{font-size:30px;font-weight:700;margin-bottom:5px}
 .example{text-align:center;font-size:17px}

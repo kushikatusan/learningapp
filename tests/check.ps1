@@ -10,6 +10,7 @@ function Write-TestPage($name,$html) {
 }
 Write-TestPage 'test' '<script src="check.js" defer></script>'
 Write-TestPage 'quiz' '<script>document.addEventListener("DOMContentLoaded",()=>launch("challenge"))</script>'
+Write-TestPage 'photos' '<script>document.addEventListener("DOMContentLoaded",()=>{document.body.style.cssText="display:grid;grid-template-columns:repeat(5,1fr)";document.body.innerHTML=byPart(1).map(id=>photoMarkup(bank[id])).join("")})</script>'
 Write-TestPage 'feedback' '<script>document.addEventListener("DOMContentLoaded",()=>{launch("daily");answer(0);moveTo(1);answer(2)})</script>'
 @'
 <!DOCTYPE html><style>body{margin:0;display:flex;gap:10px}iframe{border:0;height:950px;flex:none}</style>
@@ -36,5 +37,6 @@ function Invoke-BrowserCheck($page,$width,$height,$capture) {
 }
 $folder
 Invoke-BrowserCheck mobile 1120 950 $true
+Invoke-BrowserCheck photos 1000 1205 $true
 Invoke-BrowserCheck index 1280 860 $true
 Invoke-BrowserCheck test 540 844 $false

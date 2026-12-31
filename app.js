@@ -73,7 +73,7 @@ function home() {
  </div>
  <button class="panel challenge" data-start="challenge">
   <span class="challenge-icon">${icon('target',28)}</span>
-  <span><strong>800点チャレンジ</strong><small>間接応答・文法・複数文書などの応用10問</small></span>
+  <span><strong>800点チャレンジ</strong><small>写真描写・間接応答・複数文書などの応用10問</small></span>
   <b>${state.sessions.challenge?'続きから':'挑戦する'}${icon('arrow',19)}</b>
  </button>
  <section class="practice"><div class="row section-head"><h2>パート別トレーニング <small>全${all.length.toLocaleString('ja-JP')}問</small></h2>
@@ -162,7 +162,7 @@ function practiceSet(k) {
    .sort((a,b)=>a.rank-b.rank).map(item=>item.id);
  if(k!=='challenge')return takeSet(order(byPart(+k)),10);
  const used=new Set();
- const plan=[[2,2],[3,2],[4,1],[5,1,'文法'],[5,1,'語法'],[6,1],[7,2]];
+ const plan=[[1,1],[2,1],[3,2],[4,1],[5,1,'文法'],[5,1,'語法'],[6,1],[7,2]];
  return plan.flatMap(([part,n,skill])=>{
   const pool=byPart(part).filter(id=>bank[id].advanced&&(!skill||bank[id].skill===skill));
   return takeSet(order(pool),n,used);
@@ -243,7 +243,7 @@ function speak(id) {
 }
 function promptContent(q,answered) {
  if(q.part<5) {
-  const photo=q.part===1?`<div class="photo" role="img" aria-label="${q.body}" style="background-position:${q.prompt%3*50}% ${Math.floor(q.prompt/3)*50}%"></div>`:'';
+  const photo=q.part===1?photoMarkup(q):'';
   return `<p class="instruction">${['','写真を最もよく表す英文を選んでください。','質問や発言に対して最も適切な応答を選んでください。','会話を聞いて、質問に答えてください。','説明を聞いて、質問に答えてください。'][q.part]}</p>
    ${photo}<div class="audio"><button class="primary" id="play" data-speak="${q.id}">${icon('play',17,true)}音声を再生</button>${speedSelect()}</div>
    <p id="speech-error" hidden>音声を再生できません。端末の英語音声を確認して再度お試しください。</p>
@@ -308,6 +308,7 @@ function moveTo(index) {
 }
 function challengeSummary(ids,missed) {
  const tips = {
+  1:'人の手元や物の位置に注目し、今行っている動作と作業後の状態を聞き分けましょう。',
   2:'質問の意図に注目し、直接答えない応答がどんな事情を伝えているか確認しましょう。',
   3:'話者ごとに困っていることと、最後に合意した次の行動を整理しましょう。',
   4:'冒頭から話の目的をつかみ、聞き手への依頼や条件をメモしましょう。',
@@ -316,7 +317,7 @@ function challengeSummary(ids,missed) {
   7:'文書ごとに日付や条件を拾い、例外が適用されるか照らし合わせましょう。'
  };
  const misses=p=>missed.filter(id=>bank[id].part===p).length;
- const targets=[2,3,4,5,6,7].filter(misses).sort((a,b)=>misses(b)-misses(a));
+ const targets=[1,2,3,4,5,6,7].filter(misses).sort((a,b)=>misses(b)-misses(a));
  const p=targets[0];
  const scores=['Listening','Reading'].map((label,i)=>{
   const set=ids.filter(id=>Number(bank[id].part>4)===i);
